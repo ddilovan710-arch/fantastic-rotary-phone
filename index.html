@@ -1,0 +1,34 @@
+async function addOrUpdateProduct(){
+  try {
+    let barcode=document.getElementById("pbarcode").value.trim();
+    let sellPrice=document.getElementById("psell").value;
+    let cost=document.getElementById("pcost").value;
+    let stock=document.getElementById("pstock").value;
+
+    if(!barcode) return alert("❌ أدخل الباركود");
+
+    // اقرأ المنتج القديم إذا موجود
+    let docRef = db.collection("products").doc(barcode);
+    let docSnap = await docRef.get();
+    let oldData = docSnap.exists ? docSnap.data() : {};
+
+    // حضر البيانات الجديدة
+    let newData = {...oldData};
+    if(sellPrice!=="") newData.sellPrice = parseFloat(sellPrice);
+    if(cost!=="") newData.cost = parseFloat(cost);
+    if(stock!=="") newData.stock = parseInt(stock);
+    newData.barcode = barcode;
+
+    // حفظ بالتحديث
+    await docRef.set(newData);
+
+    console.log("✅ المنتج أُضيف/تحدث:", barcode);
+
+    document.getElementById("pbarcode").value="";
+    document.getElementById("psell").value="";
+    document.getElementById("pcost").value="";
+    document.getElementById("pstock").value="";
+  } catch(err){
+    console.error("❌ خطأ إضافة/تحديث المنتج:", err);
+  }
+}
